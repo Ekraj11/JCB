@@ -2,7 +2,10 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const helmet = require('helmet');
+const mongoose = require('mongoose');
 const { env } = require('./config/env');
+const { connectDB } = require('./config/db');
+const AppError = require('./utils/AppError');
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
@@ -44,8 +47,32 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     status: 'ok',
+    dbReady: mongoose.connection.readyState === 1,
     timestamp: new Date().toISOString(),
   });
+});
+
+// Ensure MongoDB connection in serverless environments (e.g. Vercel) before API routes execute
+app.use('/api', async (req, res, next) => {
+  if (mongoose.connection.readyState === 1) {
+    return next();
+  }
+  if (env.nodeEnv === 'production' && !process.env.MONGODB_URI) {
+    return next(
+      new AppError('Server configuration error: MONGODB_URI environment variable is missing.', 503)
+    );
+  }
+  if (!env.jwtSecret) {
+    return next(
+      new AppError('Server configuration error: JWT_SECRET environment variable is missing.', 503)
+    );
+  }
+  try {
+    await connectDB(env.mongodbUri);
+    return next();
+  } catch (err) {
+    return next(new AppError(`Database connection failed: ${err.message}`, 503));
+  }
 });
 
 app.use('/api/auth', authRoutes);
