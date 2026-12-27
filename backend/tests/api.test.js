@@ -100,6 +100,16 @@ describe('Product Catalog & Image Management API', () => {
     assert.equal(loginRes.status, 200);
   });
 
+  it('returns service info on root route and health check', async () => {
+    const rootRes = await request(app).get('/');
+    assert.equal(rootRes.status, 200);
+    assert.equal(rootRes.body.success, true);
+
+    const healthRes = await request(app).get('/api/health');
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.body.status, 'ok');
+  });
+
   it('rejects unauthenticated requests to protected endpoints', async () => {
     const res = await request(app).get('/api/products');
     assert.equal(res.status, 401);
