@@ -1,0 +1,13 @@
+const mongoose = require('mongoose');
+
+async function connectDB(uri) {
+  if (!uri) {
+    throw new Error('MONGODB_URI is required to connect to MongoDB.');
+  }
+
+  mongoose.set('strictQuery', true);
+  const conn = await mongoose.connect(uri);
+  return conn;
+}
+
+module.exports = { connectDB };
