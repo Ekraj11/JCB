@@ -176,8 +176,115 @@ export default function CategoriesPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-200">
+              {categories.map((cat) => {
+                const isEditing = editingId === cat._id;
+                const inUse = (cat.productCount || 0) > 0;
+
+                return (
+                  <div key={cat._id} className="p-4 space-y-3 bg-white">
+                    {isEditing ? (
+                      <div className="space-y-2.5">
+                        <input
+                          type="text"
+                          value={editName}
+                          onChange={(e) => setEditName(e.target.value)}
+                          placeholder="Category name"
+                          className="input-field"
+                        />
+                        <input
+                          type="text"
+                          value={editDescription}
+                          onChange={(e) => setEditDescription(e.target.value)}
+                          placeholder="Description"
+                          className="input-field"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            disabled={savingEdit}
+                            onClick={() => handleSaveEdit(cat._id)}
+                            className="btn-primary text-xs"
+                          >
+                            <Check className="h-4 w-4" />
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            disabled={savingEdit}
+                            onClick={() => setEditingId(null)}
+                            className="btn-secondary text-xs"
+                          >
+                            <X className="h-4 w-4" />
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900 truncate">{cat.name}</p>
+                            {cat.description && (
+                              <p className="text-xs text-slate-500 mt-0.5">{cat.description}</p>
+                            )}
+                          </div>
+                          <Link
+                            to={`/products?category=${cat._id}`}
+                            className="shrink-0 inline-flex items-center rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
+                          >
+                            {cat.productCount || 0}{' '}
+                            {cat.productCount === 1 ? 'product' : 'products'}
+                          </Link>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-[11px] text-slate-400">
+                            Created {formatDate(cat.createdAt)}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => startEdit(cat)}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (inUse) {
+                                  toast.error(
+                                    `Cannot delete "${cat.name}" while ${cat.productCount} product(s) are assigned to it.`
+                                  );
+                                  return;
+                                }
+                                setDeleteTarget(cat);
+                              }}
+                              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+                                inUse
+                                  ? 'border-slate-100 text-slate-300'
+                                  : 'border-rose-200 text-rose-600 hover:bg-rose-50'
+                              }`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
               <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th className="px-5 py-3.5">Name</th>
@@ -298,6 +405,7 @@ export default function CategoriesPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

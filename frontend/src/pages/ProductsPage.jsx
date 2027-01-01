@@ -34,6 +34,7 @@ export default function ProductsPage() {
   const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
   const [page, setPage] = useState(Number(searchParams.get('page')) || 1);
   const [viewMode, setViewMode] = useState('grid');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -131,19 +132,20 @@ export default function ProductsPage() {
   };
 
   const hasActiveFilters = Boolean(searchInput || category || startDate || endDate || sort !== 'newest');
+  const activeFilterCount = [category, startDate, endDate, sort !== 'newest' ? sort : ''].filter(Boolean).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">All Products</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">All Products</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             {pagination.total} {pagination.total === 1 ? 'product' : 'products'} in catalog
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
           <button
             type="button"
             onClick={handleExportCsv}
@@ -166,10 +168,42 @@ export default function ProductsPage() {
       </div>
 
       {/* Filters & Controls */}
-      <div className="card p-4 space-y-3">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          {/* Search */}
-          <div className="md:col-span-4 relative">
+      <div className="card p-3.5 sm:p-4 space-y-3">
+        <div className="flex items-center gap-2 md:hidden">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name or SKU..."
+              className="input-field pl-9"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters((prev) => !prev)}
+            className={`btn-secondary shrink-0 px-3 ${
+              showMobileFilters || activeFilterCount > 0 ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : ''
+            }`}
+            aria-expanded={showMobileFilters}
+          >
+            <Filter className="h-4 w-4" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[11px] font-semibold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        <div className={`${showMobileFilters ? 'grid' : 'hidden'} md:grid grid-cols-1 md:grid-cols-12 gap-3`}>
+          {/* Desktop Search */}
+          <div className="hidden md:block md:col-span-4 relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
@@ -223,12 +257,13 @@ export default function ProductsPage() {
           </div>
 
           {/* View Mode Toggle */}
-          <div className="md:col-span-2 flex items-center justify-end gap-1">
+          <div className="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
+            <span className="text-xs font-medium text-slate-500 md:hidden">View Layout</span>
             <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`rounded-md p-1.5 transition-colors ${
+                className={`rounded-md p-2 sm:p-1.5 transition-colors ${
                   viewMode === 'grid'
                     ? 'bg-white text-indigo-600 shadow-sm'
                     : 'text-slate-500 hover:text-slate-800'
@@ -241,7 +276,7 @@ export default function ProductsPage() {
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`rounded-md p-1.5 transition-colors ${
+                className={`rounded-md p-2 sm:p-1.5 transition-colors ${
                   viewMode === 'table'
                     ? 'bg-white text-indigo-600 shadow-sm'
                     : 'text-slate-500 hover:text-slate-800'
@@ -256,13 +291,17 @@ export default function ProductsPage() {
         </div>
 
         {/* Date Range Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+        <div
+          className={`${
+            showMobileFilters ? 'flex' : 'hidden'
+          } md:flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs w-full sm:w-auto">
             <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
               <Filter className="h-3.5 w-3.5 text-slate-400" />
               Uploaded Date:
             </span>
-            <div className="flex items-center gap-2">
+            <div className="grid grid-cols-[1fr_auto_1fr] sm:flex items-center gap-2">
               <input
                 type="date"
                 value={startDate}
@@ -270,10 +309,10 @@ export default function ProductsPage() {
                   setStartDate(e.target.value);
                   setPage(1);
                 }}
-                className="input-field py-1 px-2.5 text-xs w-auto"
+                className="input-field min-h-[40px] sm:min-h-0 py-1.5 sm:py-1 px-2.5 text-xs"
                 aria-label="Start date"
               />
-              <span className="text-slate-400">to</span>
+              <span className="text-slate-400 text-center">to</span>
               <input
                 type="date"
                 value={endDate}
@@ -281,7 +320,7 @@ export default function ProductsPage() {
                   setEndDate(e.target.value);
                   setPage(1);
                 }}
-                className="input-field py-1 px-2.5 text-xs w-auto"
+                className="input-field min-h-[40px] sm:min-h-0 py-1.5 sm:py-1 px-2.5 text-xs"
                 aria-label="End date"
               />
             </div>
@@ -291,7 +330,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-rose-600"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-rose-600 py-1"
             >
               <X className="h-3.5 w-3.5" />
               Reset Filters

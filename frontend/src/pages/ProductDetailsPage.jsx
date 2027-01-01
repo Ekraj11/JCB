@@ -210,13 +210,13 @@ export default function ProductDetailsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           {product.images?.length > 0 && (
             <button
               type="button"
               onClick={handleDownloadAll}
               disabled={downloadingAll}
-              className="btn-secondary"
+              className="btn-secondary col-span-2 sm:col-span-1"
             >
               {downloadingAll ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -234,19 +234,21 @@ export default function ProductDetailsPage() {
             <ImagePlus className="h-4 w-4" />
             <span>Add Images</span>
           </button>
-          <Link to={`/products/${id}/edit`} className="btn-primary">
-            <Edit3 className="h-4 w-4" />
-            <span>Edit Product</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setDeleteProductModal(true)}
-            className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-600 hover:bg-rose-100 transition-colors"
-            title="Delete product"
-            aria-label="Delete product"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <Link to={`/products/${id}/edit`} className="btn-primary flex-1">
+              <Edit3 className="h-4 w-4" />
+              <span>Edit</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setDeleteProductModal(true)}
+              className="inline-flex h-[44px] w-[44px] sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 active:scale-95 transition-all"
+              title="Delete product"
+              aria-label="Delete product"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
 

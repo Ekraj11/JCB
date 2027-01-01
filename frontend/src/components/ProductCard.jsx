@@ -70,17 +70,17 @@ export default function ProductCard({ product, onDelete }) {
           </p>
         )}
 
-        <div className="mt-auto pt-4 flex items-center gap-2 border-t border-slate-100 mt-4">
+        <div className="mt-auto pt-4 flex items-center gap-2 border-t border-slate-100">
           <Link
             to={`/products/${product._id}`}
-            className="btn-secondary flex-1 py-1.5 px-2.5 text-xs"
+            className="btn-secondary flex-1 min-h-[40px] sm:min-h-0 py-2 sm:py-1.5 px-3 text-xs"
           >
             <Eye className="h-3.5 w-3.5" />
             View Details
           </Link>
           <Link
             to={`/products/${product._id}/edit`}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition-colors"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-indigo-600 active:scale-95 transition-all"
             title="Edit product"
             aria-label={`Edit ${product.name}`}
           >
@@ -89,7 +89,7 @@ export default function ProductCard({ product, onDelete }) {
           <button
             type="button"
             onClick={() => onDelete(product)}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 transition-colors"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 active:scale-95 transition-all"
             title="Delete product"
             aria-label={`Delete ${product.name}`}
           >

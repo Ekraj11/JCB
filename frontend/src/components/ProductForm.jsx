@@ -482,7 +482,7 @@ export default function ProductForm({
       </section>
 
       <div className="flex items-center justify-end gap-3 pt-2">
-        <button type="submit" disabled={submitting} className="btn-primary px-6 py-2.5">
+        <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto px-6 py-3 sm:py-2.5">
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
